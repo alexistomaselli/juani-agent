@@ -43,6 +43,16 @@ export const dashboardTools = {
     }),
     execute: async (params) => {
       try {
+        if (params.deliveryAddress) {
+          const { data: settings, error: settingsError } = await supabase.from('StoreSettings').select('pickupAddress').limit(1).maybeSingle();
+          if (settingsError) throw settingsError;
+          const normalized = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+          const pickup = normalized((settings?.pickupAddress || '').split('(')[0]);
+          const destination = normalized(params.deliveryAddress);
+          if (pickup && (destination === pickup || destination.startsWith(`${pickup} `))) {
+            return { success: false, code: 'PICKUP_ADDRESS_AS_DELIVERY', error: 'La dirección de entrega coincide con el punto de retiro. Pedí al cliente su domicilio de entrega y confirmalo antes de registrar el pedido.' };
+          }
+        }
         // 1. Validar producto, precio y disponibilidad antes de escribir
         console.log('Buscando producto:', params.product, 'ID:', params.productId);
         let { data: product, error: prodErr } = await supabase
