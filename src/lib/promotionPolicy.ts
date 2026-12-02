@@ -22,11 +22,11 @@ export async function readOrderPromotion(orderId: string, whatsapp: string): Pro
   }
 }
 
-export function appendPromotionStatus(text: string, results: { result: unknown }[]): string {
+export function appendPromotionStatus(text: string, results: { output: unknown }[]): string {
   const latest = new Map<string, { status: PromotionStatus; gained: number; changed: boolean }>();
   let unavailable = false;
   for (const entry of results) {
-    const r = entry.result as { promotions?: PromotionStatus[] | null; promotionAction?: string; success?: boolean };
+    const r = entry.output as { promotions?: PromotionStatus[] | null; promotionAction?: string; success?: boolean };
     if (!r || !r.promotionAction || r.success === false) continue;
     unavailable = r.promotions === null;
     for (const status of r.promotions ?? []) {

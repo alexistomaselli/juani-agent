@@ -10,9 +10,9 @@
     "test:agent": "tsx scratch/test_agent.ts"
   },
   "dependencies": {
-    "@ai-sdk/google": "^1.2.22",
+    "@ai-sdk/google": "^2.0.115",
     "@supabase/supabase-js": "^2.105.4",
-    "ai": "^4.3.19",
+    "ai": "^5.0.295",
     "axios": "^1.6.7",
     "cors": "^2.8.6",
     "dotenv": "^16.4.5",

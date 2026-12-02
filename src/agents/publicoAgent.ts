@@ -1,7 +1,7 @@
 import { PROMOTION_RULES, appendPromotionStatus } from '../lib/promotionPolicy.js';
 import { STOCK_RULES } from '../lib/stockPolicy.js';
 import { google } from '@ai-sdk/google';
-import { generateText } from 'ai';
+import { generateText, stepCountIs } from 'ai';
 import { dashboardTools } from '../tools/dashboardTools.js';
 import { conversationStore } from '../memory/conversationStore.js';
 import { supabase } from '../lib/supabase.js';
@@ -296,14 +296,14 @@ export async function processPublicMessage(whatsapp: string, message: string) {
     const systemPrompt = getSystemPrompt(whatsapp, statusInfo);
 
     const result = await generateText({
-      model: google('gemini-2.5-flash'),
+      model: google('gemini-3.5-flash-lite'),
       system: systemPrompt + STOCK_RULES + PROMOTION_RULES,
       messages: [
         ...history,
         { role: 'user', content: message }
       ],
       tools: dashboardTools,
-      maxSteps: 12,
+      stopWhen: stepCountIs(12),
     });
 
     let responseText = result.text;

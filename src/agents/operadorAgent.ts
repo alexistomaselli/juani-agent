@@ -1,7 +1,7 @@
 import { PROMOTION_RULES, appendPromotionStatus } from '../lib/promotionPolicy.js';
 import { STOCK_RULES } from '../lib/stockPolicy.js';
 import { google } from '@ai-sdk/google';
-import { generateText } from 'ai';
+import { generateText, stepCountIs } from 'ai';
 import { dashboardTools } from '../tools/dashboardTools.js';
 import { conversationStore } from '../memory/conversationStore.js';
 
@@ -79,14 +79,14 @@ export async function processOperatorMessage(whatsapp: string, message: string, 
 
   try {
     const result = await generateText({
-      model: google('gemini-2.5-flash'),
+      model: google('gemini-3.5-flash-lite'),
       system: SYSTEM_PROMPT + STOCK_RULES + PROMOTION_RULES,
       messages: [
         ...history,
         { role: 'user', content: userContent }
       ],
       tools: dashboardTools,
-      maxSteps: 8, // Aumentado para permitir check -> pregunta -> respuesta -> creación
+      stopWhen: stepCountIs(8), // Permite check -> pregunta -> respuesta -> creación
     });
 
     const reply = appendPromotionStatus(result.text, result.steps.flatMap(step => step.toolResults));

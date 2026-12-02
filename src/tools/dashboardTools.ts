@@ -7,12 +7,12 @@ import { randomUUID } from 'crypto';
 export const dashboardTools = {
   consultar_promocion: tool({
     description: 'Consulta el estado actual de la promoción de un cliente. Usá el UUID real obtenido de buscar_ultimo_pedido y el WhatsApp del cliente. No calcules porciones desde el historial del chat.',
-    parameters: z.object({ orderId: z.string().uuid(), whatsapp: z.string().min(1) }),
+    inputSchema: z.object({ orderId: z.string().uuid(), whatsapp: z.string().min(1) }),
     execute: async ({ orderId, whatsapp }) => ({ promotions: await readOrderPromotion(orderId, whatsapp), promotionAction: 'consulted' }),
   }),
   listar_productos: tool({
     description: 'Obtiene TODOS los productos activos del catálogo, incluidos los que tienen stock cero. Stock indica si se puede tomar pedido; no excluyas los agotados al mostrar el catálogo. "description" contiene información pública del producto para ofrecer al cliente. "agentInstructions" contiene instrucciones internas exclusivas para ti sobre cómo interpretar cantidades y vender el producto. NUNCA menciones las "agentInstructions" en tu respuesta al cliente, úsalas solo para guiar tu lógica interna.',
-    parameters: z.object({}),
+    inputSchema: z.object({}),
     execute: async () => {
       try {
         const { data, error } = await supabase
@@ -32,7 +32,7 @@ export const dashboardTools = {
 
   crear_pedido: tool({
     description: 'Registra un nuevo pedido en el sistema para un cliente.',
-    parameters: z.object({
+    inputSchema: z.object({
       customerName: z.string().describe('Nombre completo del cliente'),
       whatsapp: z.string().optional().describe('Número de WhatsApp del cliente (sin prefijo)'),
       product: z.string().describe('Nombre exacto del producto del catálogo'),
@@ -203,7 +203,7 @@ export const dashboardTools = {
 
   verificar_pedidos_pendientes: tool({
     description: 'Verifica si un número de WhatsApp ya tiene pedidos pendientes (status PENDING) en el sistema.',
-    parameters: z.object({
+    inputSchema: z.object({
       whatsapp: z.string().describe('Número de WhatsApp a verificar (sin prefijo ni sufijos)'),
     }),
     execute: async (params) => {
@@ -231,7 +231,7 @@ export const dashboardTools = {
 
   buscar_cliente_por_whatsapp: tool({
     description: 'Busca a un cliente en la base de datos usando su número de WhatsApp. Útil para verificar si ya tenemos su nombre y dirección.',
-    parameters: z.object({
+    inputSchema: z.object({
       whatsapp: z.string().describe('Número de WhatsApp a verificar (sin prefijo +)'),
     }),
     execute: async (params) => {
@@ -253,7 +253,7 @@ export const dashboardTools = {
 
   buscar_ultimo_pedido: tool({
     description: 'Busca el último pedido (o los más recientes) realizado por un número de WhatsApp. Útil para consultar estado o para modificar un pedido recién hecho.',
-    parameters: z.object({
+    inputSchema: z.object({
       whatsapp: z.string().describe('Número de WhatsApp del cliente (sin prefijo +)'),
     }),
     execute: async (params) => {
@@ -276,7 +276,7 @@ export const dashboardTools = {
 
   modificar_pedido: tool({
     description: 'Modifica un pedido existente (solo si su estado es PENDING). Permite cambiar cantidad, dirección o marcarlo como CANCELLED.',
-    parameters: z.object({
+    inputSchema: z.object({
       orderId: z.string().describe('UUID del pedido o el Número de Pedido corto (ej: "55")'),
       quantity: z.number().int().positive().optional().describe('Nueva cantidad de paquetes'),
       deliveryAddress: z.string().optional().describe('Nueva dirección de entrega'),
