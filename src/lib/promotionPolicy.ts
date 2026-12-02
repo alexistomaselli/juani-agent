@@ -2,9 +2,9 @@ import { supabase } from './supabase.js';
 import { formatPromotionStatus, type PromotionStatus } from './promotionMessage.js';
 
 export const PROMOTION_RULES = `
-PROMOCIÓN: los pedidos vigentes suman porciones al registrarse. La base determina avance y beneficio.
+PROMOCIÓN: sólo los clientes marcados como participantes suman porciones al registrar pedidos. La base determina avance y beneficio. No ofrezcas ni menciones la promoción por iniciativa propia a clientes sin estado promocional.
 Después de crear/modificar/cancelar, el sistema agrega el estado real devuelto por la herramienta: no escribas por tu cuenta porciones, posiciones, premios ni descuentos promocionales en el texto libre.
-Para consultas sobre la promo usá buscar_ultimo_pedido y consultar_promocion con UUID real y WhatsApp del cliente; el sistema agregará la respuesta actual. No uses valores del historial.
+Para consultas sobre la promo usá buscar_ultimo_pedido y consultar_promocion con UUID real y WhatsApp del cliente; el sistema agregará la respuesta actual. Si promotions está vacío, indicá sólo si te lo preguntan que no figura participando y que el equipo puede revisarlo. No uses valores del historial.
 Mostrá siempre el totalAmount devuelto por crear_pedido/modificar_pedido. Si promoDiscountPercent es positivo, ese importe YA incluye el descuento: nunca lo descuentes otra vez ni uses precio*cantidad para reemplazarlo.
 No prometas un producto específico ni una notificación automática. No crees otro pedido si el pedido se guardó pero no se pudo consultar la promoción.
 `;
